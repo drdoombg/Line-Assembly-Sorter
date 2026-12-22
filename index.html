@@ -75,7 +75,7 @@
   .thumb select { width: 100%; margin-top: 6px; font-size: 13px; padding: 6px; border: 1px solid #d6d3d1; border-radius: 3px; font-weight: 500; }
 
   /* Full-screen page viewer */
-  #viewer { position: fixed; inset: 0; background: rgba(15,23,42,0.94); z-index: 3000; display: none; }
+  #viewer { position: fixed; inset: 0; background: rgba(15,23,42,0.94); z-index: 3800; display: none; }
   #viewer.show { display: block; }
   #viewer-stage { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
   #viewer-stage.dragging { cursor: grabbing; }
@@ -92,7 +92,7 @@
   .assign-btn:hover { border-color: #0f766e; }
   .assign-btn .caret { color: #a8a29e; flex-shrink: 0; }
   .thumb.assigned .assign-btn { border-color: #0f766e; background: #f0fdfa; }
-  #picker { position: fixed; inset: 0; background: rgba(15,23,42,0.12); z-index: 2500; display: none; }
+  #picker { position: fixed; inset: 0; background: rgba(15,23,42,0.12); z-index: 3600; display: none; }
   #picker.show { display: block; }
   #picker-box { position: absolute; background: #fff; border-radius: 8px; border: 1px solid #d6d3d1; display: flex; flex-direction: column; box-shadow: 0 14px 40px rgba(0,0,0,0.28); }
   #picker-head { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #e7e5e4; }
@@ -227,20 +227,53 @@
   .ocr-product .stat.pending.zero { background: #e7e5e4; color: #a8a29e; }
   .ocr-product.processing { border-color: #d97706; background: #fef3c7; }
 
-  #tab-search { flex-direction: column; }
-  #search-controls { padding: 14px 16px; background: #fff; border-bottom: 1px solid #e7e5e4; }
-  #search-input { width: 100%; padding: 10px 12px; font-size: 14px; border: 2px solid #d6d3d1; border-radius: 4px; }
-  #search-input:focus { outline: none; border-color: #0f766e; }
-  #search-meta { font-size: 12px; color: #78716c; margin-top: 6px; }
-  #search-results { flex: 1; overflow-y: auto; padding: 12px 16px; }
-  .search-result { background: #fff; border: 1px solid #e7e5e4; border-radius: 4px; padding: 12px; margin-bottom: 8px; }
-  .search-result .r-header { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; }
-  .search-result .r-product { font-weight: 600; font-size: 13px; }
-  .search-result .r-page { font-size: 11px; color: #78716c; }
-  .search-result .r-snippet { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; line-height: 1.5; color: #292524; white-space: pre-wrap; }
-  .search-result mark { background: #fef08a; padding: 1px 2px; border-radius: 2px; }
+  /* Fix Tab (Temp) */
+  #tab-fix { flex-direction: column; overflow: hidden; background: #fafaf9; }
+  #fix-meta { padding: 10px 16px; background: #fff; border-bottom: 1px solid #e7e5e4; font-size: 12.5px; color: #44403c; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #fix-results { flex: 1; overflow-y: auto; padding: 14px 16px; }
+  #fix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px; }
+  .fix-card { background: #fff; border: 2px solid #d6d3d1; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .fix-card.act-move { border-color: #0f766e; box-shadow: 0 0 0 1px #0f766e; }
+  .fix-card.act-keep { border-color: #cbd5e1; opacity: 0.72; }
+  .fix-card.act-delete { border-color: #ef4444; background: #fef2f2; }
+  .fix-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+  .fix-from { font-weight: 600; color: #1c1917; }
+  .fix-sev { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .fix-sev.strong { background: #fee2e2; color: #991b1b; }
+  .fix-sev.amber { background: #fef3c7; color: #92400e; }
+  .fix-card .canvas-wrap { display: block; aspect-ratio: 0.874; width: min(100%, 360px); margin: 0 auto; background: #f5f5f4; border: 1px solid #e7e5e4; overflow: hidden; cursor: zoom-in; }
+  .fix-card .canvas-wrap canvas { width: 106.38%; max-width: none; max-height: none; margin-left: -3.19%; margin-top: -19.56%; display: block; }
+  .fix-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .fix-actions .fix-act-btn { padding: 5px 10px; font-size: 12px; border: 1px solid #d6d3d1; border-radius: 4px; background: #fff; cursor: pointer; font-weight: 500; color: #44403c; }
+  .fix-actions .fix-act-btn.active-move { background: #0f766e; color: #fff; border-color: #0f766e; }
+  .fix-actions .fix-act-btn.active-keep { background: #475569; color: #fff; border-color: #475569; }
+  .fix-actions .fix-act-btn.active-delete { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .fix-target-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #44403c; }
+  .fix-target-row .assign-btn { margin-top: 0; flex: 1; }
 
-  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #f8fafc; padding: 10px 18px; border-radius: 4px; font-size: 13px; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  /* Pre-Operate Double-Check Modal */
+  #review-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.58); z-index: 3200; display: none; align-items: center; justify-content: center; padding: 20px; }
+  #review-modal.show { display: flex; }
+  #review-box { background: #fff; border-radius: 10px; max-width: 980px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.35); overflow: hidden; }
+  #review-head { padding: 14px 18px; background: #fef3c7; border-bottom: 1px solid #fcd34d; display: flex; align-items: flex-start; gap: 12px; }
+  #review-head h3 { font-size: 15px; color: #78350f; margin-bottom: 2px; }
+  #review-head p { font-size: 12.5px; color: #92400e; }
+  #review-list { flex: 1; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; background: #fafaf9; }
+  .rev-item { display: flex; gap: 14px; background: #fff; border: 2px solid #f59e0b; border-radius: 6px; padding: 12px; align-items: flex-start; }
+  .rev-item.resolved-switch { border-color: #16a34a; background: #f0fdf4; }
+  .rev-item.resolved-keep { border-color: #6366f1; background: #eef2ff; }
+  .rev-thumb { width: 155px; flex-shrink: 0; aspect-ratio: 0.874; overflow: hidden; border: 1px solid #d6d3d1; border-radius: 4px; background: #f5f5f4; cursor: zoom-in; }
+  .rev-thumb canvas { width: 106.38%; margin-left: -3.19%; margin-top: -19.56%; display: block; }
+  .rev-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rev-title { font-size: 13.5px; font-weight: 700; color: #1c1917; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rev-diff { font-size: 13px; line-height: 1.5; }
+  .rev-reason { font-size: 12px; color: #57534e; background: #f5f5f4; padding: 6px 8px; border-radius: 4px; }
+  .rev-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .rev-status { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  #review-foot { padding: 12px 18px; background: #fff; border-top: 1px solid #e7e5e4; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #review-count { font-size: 12.5px; color: #57534e; font-weight: 600; }
+
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #f8fafc; padding: 10px 18px; border-radius: 4px; font-size: 13px; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 4000; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
   #toast.show { opacity: 1; }
   #toast.error { background: #991b1b; }
   #toast.success { background: #166534; }
@@ -278,7 +311,7 @@
     </svg>
   </div>
   <h1 id="app-title" title="Toggle API Keys">LineAssemblyHub</h1>
-  <span class="tag">v58</span>
+  <span class="tag">v59</span>
   <div class="status" id="storage-status" title="Browser local storage allocation">–</div>
   <span id="vision-badge" title="Google Vision API status" style="font-size:11px;padding:2px 7px;border-radius:3px;background:#374151;color:#9ca3af;font-weight:600;cursor:default;">Vision –</span>
   <span id="correction-badge" title="Correction API status (live-confirmed after first successful call)" style="font-size:11px;padding:2px 7px;border-radius:3px;background:#374151;color:#9ca3af;font-weight:600;cursor:default;">Correction –</span>
@@ -300,7 +333,7 @@
   <button class="tab-btn" data-tab="route">Route &amp; Merge</button>
   <button class="tab-btn" data-tab="ocr">Convert to OCR</button>
   <button class="tab-btn" data-tab="mixing">Mixing Batch Records</button>
-  <button class="tab-btn" data-tab="search">Search</button>
+  <button class="tab-btn" data-tab="fix">🔧 Fix</button>
 </nav>
 
 <!-- Hidden API Key Configuration -->
@@ -479,15 +512,23 @@
     </div>
   </section>
 
-  <section class="tab-content" id="tab-search">
-    <div id="search-controls">
-      <input type="text" id="search-input" placeholder="Search across all OCR'd PDFs (names, batch codes, dates...)">
-      <div id="search-meta">Nothing indexed yet.</div>
+  <section class="tab-content" id="tab-fix">
+    <div class="panel-header" style="flex-shrink:0;">
+      <h2>🔧 Fix Misfiled Pages (Temp)</h2>
+      <div class="actions">
+        <label style="font-size:12px;color:#57534e;display:flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="fix-show-amber"> Also show amber suspects
+        </label>
+        <button class="btn small primary" id="fix-scan-btn">🔍 Scan Loaded PDFs</button>
+        <button class="btn small" id="fix-feedback-btn" disabled title="Export your Fix review decisions as JSON">⬇ Export fix feedback</button>
+        <button class="btn small" id="fix-apply-btn" disabled style="background:#7c3aed;color:#fff;border-color:#7c3aed;" title="Move/delete reviewed pages and replace the changed PDFs in your connected month folder">⚡ Apply &amp; Replace Files</button>
+      </div>
     </div>
-    <div id="search-results">
+    <div id="fix-meta">Press <strong>🔍 Scan Loaded PDFs</strong> to check every page in your loaded month PDFs locally (no Vision cost) using the updated rules. Review each flagged page, then press <strong>⚡ Apply &amp; Replace Files</strong> to move them and save the updated PDFs back to your folder.</div>
+    <div id="fix-results">
       <div class="empty">
-        <h3>No results</h3>
-        <p>Convert PDFs to OCR first, then results appear here.</p>
+        <h3>Ready to scan</h3>
+        <p>Reads the existing embedded OCR text layer from your loaded December PDFs — nothing is modified until you press Apply &amp; Replace Files.</p>
       </div>
     </div>
   </section>
@@ -512,6 +553,24 @@
       <span class="hint">Esc to close</span>
     </div>
     <div id="picker-grid"></div>
+  </div>
+</div>
+<div id="review-modal" aria-hidden="true">
+  <div id="review-box">
+    <div id="review-head">
+      <div>
+        <h3 id="review-title">⚠ Double-check before Operate</h3>
+        <p>The sorter strongly disagrees with these assignments. Review each one — switch to the sorter’s pick, keep yours, or pick another product before Operate runs.</p>
+      </div>
+    </div>
+    <div id="review-list"></div>
+    <div id="review-foot">
+      <span id="review-count">–</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="review-cancel-btn">Cancel</button>
+        <button class="btn" id="review-proceed-btn" disabled style="background:#7c3aed;color:#fff;border-color:#7c3aed;">⚡ Confirm &amp; Run Operate</button>
+      </div>
+    </div>
   </div>
 </div>
 <div id="toast"></div>
@@ -744,7 +803,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
     if (btn.dataset.tab === 'ocr') refreshOcrTab();
     if (btn.dataset.tab === 'auto') renderAutoSummary();
-    if (btn.dataset.tab === 'search') refreshSearchMeta();
     if (btn.dataset.tab === 'mixing') {
       if (mixingQueue.length === 0) {
         document.getElementById('mixing-dropzone-area').style.display = 'block';
@@ -1062,24 +1120,26 @@ window.addEventListener('resize', () => { if (document.getElementById('viewer').
 
 // ---- PRODUCT PICKER (shows every product at once, no scrolling a dropdown) ----
 let pickerSel = null;
+let pickerCb = null;
+let pickerCurrentVal = '';
 function syncAssignBtn(sel) {
   if (!sel || !sel._btn) return;
   const opt = sel.selectedOptions[0];
   const label = sel.value && opt ? opt.textContent : '— unassigned —';
   sel._btn.innerHTML = `<span>${sel.value ? formatBrandColor(label) : escapeHtml(label)}</span><span class="caret">▾</span>`;
 }
-function openPicker(sel, pageNo) {
-  pickerSel = sel;
-  document.getElementById('picker-title').textContent = `Page ${pageNo} →`;
+function showPickerAt(anchorEl, title, currentVal) {
+  pickerCurrentVal = currentVal || '';
+  document.getElementById('picker-title').textContent = title;
   const search = document.getElementById('picker-search');
   search.value = '';
   renderPickerGrid('');
   const el = document.getElementById('picker');
   el.classList.add('show');
   el.setAttribute('aria-hidden', 'false');
-  // Place the list right next to the page's selector (below it, or above if there's more room there)
+  // Place the list right next to the button (below it, or above if there's more room there)
   const box = document.getElementById('picker-box');
-  const r = (sel._btn || sel).getBoundingClientRect();
+  const r = anchorEl.getBoundingClientRect();
   const W = Math.min(1180, window.innerWidth - 16);   // wide enough for “M&S Jalapeno and Herb Spatchcock” on one line
   box.style.width = W + 'px';
   box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - W - 8)) + 'px';
@@ -1089,11 +1149,23 @@ function openPicker(sel, pageNo) {
   else { box.style.bottom = (window.innerHeight - r.top + 4) + 'px'; box.style.maxHeight = above + 'px'; }
   setTimeout(() => search.focus(), 0);
 }
+function openPicker(sel, pageNo) {
+  pickerSel = sel;
+  pickerCb = null;
+  showPickerAt(sel._btn || sel, `Page ${pageNo} →`, sel.value);
+}
+function openPickerCustom(anchorEl, title, currentId, onPick) {
+  pickerSel = null;
+  pickerCb = onPick;
+  showPickerAt(anchorEl, title, currentId);
+}
 function closePicker() {
   const el = document.getElementById('picker');
   el.classList.remove('show');
   el.setAttribute('aria-hidden', 'true');
   pickerSel = null;
+  pickerCb = null;
+  pickerCurrentVal = '';
 }
 // Where each product sits in the picker. Columns left to right; inside a column the
 // groups keep this order, and a customer group is alphabetical.
@@ -1124,7 +1196,7 @@ function pickerColumns(products) {
 }
 function renderPickerGrid(q) {
   const grid = document.getElementById('picker-grid');
-  const current = pickerSel ? pickerSel.value : '';
+  const current = pickerSel ? pickerSel.value : pickerCurrentVal;
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const products = [...state.products].sort((a, b) => a.name.localeCompare(b.name))
     .filter(p => words.every(w => p.name.toLowerCase().includes(w)));
@@ -1145,9 +1217,11 @@ function renderPickerGrid(q) {
   if (words.length && firstProduct) firstProduct.classList.add('first');
 }
 function pickValue(v) {
-  if (!pickerSel) return;
   const sel = pickerSel;
+  const cb = pickerCb;
+  if (!sel && !cb) return;
   closePicker();
+  if (cb) { cb(v); return; }
   sel.value = v;
   sel.dispatchEvent(new Event('change'));
 }
@@ -1167,9 +1241,11 @@ document.getElementById('picker').addEventListener('mousedown', (e) => { if (e.t
 document.addEventListener('keydown', (e) => {
   const viewerOpen = document.getElementById('viewer').classList.contains('show');
   const pickerOpen = document.getElementById('picker').classList.contains('show');
+  const reviewOpen = document.getElementById('review-modal').classList.contains('show');
   if (e.key === 'Escape') {
     if (viewerOpen) closeViewer();
     else if (pickerOpen) closePicker();
+    else if (reviewOpen) closeOperateReview();
     return;
   }
   if (viewerOpen) {
@@ -1473,6 +1549,16 @@ async function runOperate() {
   const hasMixing = mixingQueue.some(e => e.pages.length > 0);
   if (!hasScan && !hasMixing) { toast('Nothing to operate on — sort a scan or load Mixing Batch Records', 'error'); return; }
   if (!state.googleApiKey) { toast('Vision Key required — click the logo to add it', 'error'); return; }
+
+  // Second-pass check: if the sorter strongly disagrees with any page (even one you changed),
+  // pause Operate and ask you to review those specific pages first.
+  if (hasScan && state.scan && state.scan.auto) {
+    const conflicts = laFindOperateConflicts();
+    if (conflicts.length > 0) {
+      openOperateReview(conflicts);
+      return;
+    }
+  }
 
   // Pressing Operate = you're done checking the sort → save the feedback now, so Export lights up straight away
   if (hasScan) laCaptureFeedback();
@@ -3316,7 +3402,33 @@ function laMatch(fields, productNames, learned, exclude) {
   let note = conflictNote;
   if (!note && best && !best.inList) { note = `Looks like “${best.name}”, which isn't in your product list`; if (level === 'green') level = 'amber'; }
   else if (!note && pick && second && pick.score - second.score < 3) note = `Close call with “${second.name}”`;
-  return { pick: pick ? pick.name : null, level, score: pick ? pick.score : 0, best: best.name, runnerUp: second.name, note, reasons, customer: custRead };
+  const scoreByName = {};
+  for (const x of scored) scoreByName[x.name] = x.score;
+  return { pick: pick ? pick.name : null, level, score: pick ? pick.score : 0, best: best.name, runnerUp: second.name, note, reasons, customer: custRead, scoreByName };
+}
+
+// Shared check used by BOTH the Pre-Operate double-check and the Fix tab:
+// returns { strong, reason } when the sorter disagrees with `assignedName`, or null when they agree.
+function laDisagreementReason(fields, match, assignedName) {
+  if (!match || !match.pick || match.pick === assignedName) return null;
+  const f = fields || {};
+  const filmNum = laCodeNum(f.film, LA_FILM_NUMS, true);
+  const sleeveNum = laCodeNum(f.sleeve, LA_SLEEVE_NUMS, false);
+  const ePick = laCatalogueEntry(match.pick) || {};
+  const eAss = laCatalogueEntry(assignedName) || {};
+  const assignedScore = (match.scoreByName && match.scoreByName[assignedName] !== undefined) ? match.scoreByName[assignedName] : -99;
+  const gap = match.score - assignedScore;
+
+  if (match.level === 'green') return { strong: true, reason: `Sorter is sure this belongs in “${match.pick}”` };
+  if (filmNum && LA_FILM_NUMS.has(filmNum) && ePick.filmNum && ePick.filmNum.includes(filmNum) && !(eAss.filmNum && eAss.filmNum.includes(filmNum))) {
+    return { strong: true, reason: `Film ${filmNum} belongs to “${match.pick}”` };
+  }
+  if (sleeveNum && LA_SLEEVE_NUMS.has(sleeveNum) && ePick.sleeveNum && ePick.sleeveNum.includes(sleeveNum) && !(eAss.sleeveNum && eAss.sleeveNum.includes(sleeveNum))) {
+    return { strong: true, reason: `Sleeve ${sleeveNum} belongs to “${match.pick}”` };
+  }
+  if (gap >= 6) return { strong: true, reason: `Strong customer/spec mismatch — points to “${match.pick}”` };
+  if (match.level === 'amber' && gap >= 2.5) return { strong: false, reason: `Amber suspect — leans toward “${match.pick}”` };
+  return null;
 }
 
 
@@ -3517,7 +3629,7 @@ async function laCaptureFeedback() {
   state.scan.pages.forEach((pg, idx) => {
     const au = state.scan.auto[idx];
     const prod = pg.assignedProductId && state.products.find(p => p.id === pg.assignedProductId);
-    if (au && au.match && prod) rows.push({ ...laFeedbackRow(au, prod.name, idx), scanId: id, youChanged: !!pg.userSet });
+    if (au && au.match && prod) rows.push({ ...laFeedbackRow(au, prod.name, idx), scanId: id, youChanged: !!pg.userSet, doubleChecked: !!pg.doubleChecked });
   });
   if (!rows.length) return;
   try {
@@ -3904,54 +4016,605 @@ document.getElementById('auto-clear').addEventListener('click', () => {
   document.getElementById('auto-summary').innerHTML = '';
 });
 
-// ---- SEARCH ----
-document.getElementById('search-input').addEventListener('input', doSearch);
-function doSearch() {
-  const q = document.getElementById('search-input').value.trim();
-  const resultsEl = document.getElementById('search-results');
-  if (!q) {
-    resultsEl.innerHTML = '<div class="empty"><h3>No results</h3><p>Type a query above.</p></div>';
-    return;
+// ---- PRE-OPERATE DOUBLE-CHECK (second pass when sorter strongly disagrees) ----
+let _reviewItems = [];
+
+function laFindOperateConflicts() {
+  if (!state.scan || !state.scan.auto) return [];
+  const conflicts = [];
+  state.scan.pages.forEach((pg, idx) => {
+    if (pg.removed || !pg.assignedProductId) return;
+    if (pg.overrideConfirmed && pg.overrideConfirmed === pg.assignedProductId) return;
+    const au = state.scan.auto[idx];
+    if (!au || !au.match || !au.match.pick) return;
+    const assigned = state.products.find(p => p.id === pg.assignedProductId);
+    if (!assigned || assigned.name === au.match.pick) return;
+    const dis = laDisagreementReason(au.fields, au.match, assigned.name);
+    if (dis && dis.strong) {
+      conflicts.push({
+        idx, pg, au,
+        origProdId: assigned.id,
+        origProdName: assigned.name,
+        sorterPick: au.match.pick,
+        reason: dis.reason,
+        decision: null, // 'switch' | 'keep' | 'other'
+        chosenName: null,
+      });
+    }
+  });
+  return conflicts;
+}
+
+function setScanPageProduct(idx, prodId, { confirmed = false, userSet = false } = {}) {
+  const pg = state.scan && state.scan.pages[idx];
+  if (!pg) return;
+  pg.assignedProductId = prodId;
+  pg.userSet = userSet;
+  pg.doubleChecked = true;
+  pg.overrideConfirmed = confirmed ? prodId : null;
+  const thumb = document.querySelector(`#thumbs .thumb[data-page-idx="${idx}"]`);
+  if (thumb) {
+    const sel = thumb.querySelector('select');
+    if (sel) { sel.value = prodId || ''; syncAssignBtn(sel); }
+    thumb.classList.toggle('assigned', !!prodId);
   }
-  const qL = q.toLowerCase();
-  const results = [];
-  outer:
-  for (const p of state.products) {
-    for (const [pageIdx, ocr] of Object.entries(p.ocrByPage || {})) {
-      if (!ocr || !ocr.text || ocr.text === 'burned_in') continue;
-      const tL = ocr.text.toLowerCase();
-      let start = 0;
-      while (true) {
-        const idx = tL.indexOf(qL, start);
-        if (idx < 0) break;
-        const s = Math.max(0, idx - 60);
-        const e = Math.min(ocr.text.length, idx + q.length + 60);
-        results.push({
-          productName: p.name,
-          pageIdx: parseInt(pageIdx),
-          snippet: escapeHtml(ocr.text.slice(s, idx)) + '<mark>' + escapeHtml(ocr.text.slice(idx, idx + q.length)) + '</mark>' + escapeHtml(ocr.text.slice(idx + q.length, e))
-        });
-        start = idx + q.length;
-        if (results.length > 200) break outer;
+  applyAutoToThumb(idx);
+  updateProductsList();
+  updateMergeButton();
+  renderAutoSummary();
+}
+
+function openOperateReview(conflicts) {
+  _reviewItems = conflicts;
+  const el = document.getElementById('review-modal');
+  document.getElementById('review-title').textContent =
+    `⚠ Double-check ${conflicts.length} page${conflicts.length !== 1 ? 's' : ''} before Operate`;
+  renderOperateReview();
+  el.classList.add('show');
+  el.setAttribute('aria-hidden', 'false');
+}
+
+function closeOperateReview() {
+  const el = document.getElementById('review-modal');
+  el.classList.remove('show');
+  el.setAttribute('aria-hidden', 'true');
+  _reviewItems = [];
+}
+
+function renderOperateReview() {
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  let resolved = 0;
+
+  _reviewItems.forEach((it, i) => {
+    if (it.decision) resolved++;
+    const card = document.createElement('div');
+    card.className = 'rev-item' + (it.decision === 'switch' ? ' resolved-switch' : (it.decision ? ' resolved-keep' : ''));
+
+    // Copy preview straight from the already-rendered Route & Merge card (instant, zero re-render)
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'rev-thumb';
+    thumbWrap.title = 'Click to view full page';
+    const srcCvs = document.querySelector(`#thumbs .thumb[data-page-idx="${it.idx}"] canvas`);
+    const cvs = document.createElement('canvas');
+    if (srcCvs && srcCvs.width) {
+      cvs.width = srcCvs.width; cvs.height = srcCvs.height;
+      cvs.getContext('2d').drawImage(srcCvs, 0, 0);
+    } else {
+      cvs.width = 200; cvs.height = 280;
+    }
+    thumbWrap.appendChild(cvs);
+    thumbWrap.addEventListener('click', () => {
+      if (state.scan && state.scan.pdfDoc) openViewer(state.scan.pdfDoc, it.idx + 1, it.pg.rotation || 0);
+    });
+    card.appendChild(thumbWrap);
+
+    const f = it.au.fields || {};
+    const read = [f.customer, f.product].filter(Boolean).join(' · ');
+    const why = (it.au.match.reasons || []).join(' · ');
+    const sorterProd = state.products.find(p => p.name === it.sorterPick);
+
+    const body = document.createElement('div');
+    body.className = 'rev-body';
+    body.innerHTML = `
+      <div class="rev-title">
+        <span>Page ${it.idx + 1}</span>
+        <span style="font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;background:#fef3c7;color:#92400e;">${escapeHtml(it.reason)}</span>
+      </div>
+      <div class="rev-diff">
+        Currently set to: <strong>${formatBrandColor(it.origProdName)}</strong><br>
+        Sorter thinks: <strong>${formatBrandColor(it.sorterPick)}</strong>
+      </div>
+      <div class="rev-reason">${read ? `<strong>Read:</strong> ${escapeHtml(read)}<br>` : ''}${escapeHtml(why)}</div>
+      <div class="rev-btns">
+        ${sorterProd ? `<button class="btn small primary" data-rev="switch">✓ Switch to ${escapeHtml(it.sorterPick)}</button>` : ''}
+        <button class="btn small" data-rev="keep">Keep ${escapeHtml(it.origProdName)}</button>
+        <button class="btn small" data-rev="other">Pick other…</button>
+        <button class="btn small" data-rev="view">🔍 View page</button>
+      </div>
+      ${it.decision ? `<div class="rev-status" style="color:${it.decision === 'switch' ? '#166534' : '#3730a3'};">${
+        it.decision === 'switch' ? `✓ Switched to ${escapeHtml(it.chosenName)}` :
+        it.decision === 'other' ? `✎ Changed & confirmed: ${escapeHtml(it.chosenName)}` :
+        `✓ Confirmed — keeping ${escapeHtml(it.chosenName)}`
+      }</div>` : ''}`;
+
+    const swBtn = body.querySelector('[data-rev="switch"]');
+    if (swBtn && sorterProd) {
+      swBtn.addEventListener('click', () => {
+        setScanPageProduct(it.idx, sorterProd.id, { confirmed: false, userSet: false });
+        it.decision = 'switch'; it.chosenName = sorterProd.name;
+        renderOperateReview();
+      });
+    }
+    body.querySelector('[data-rev="keep"]').addEventListener('click', () => {
+      setScanPageProduct(it.idx, it.origProdId, { confirmed: true, userSet: true });
+      it.decision = 'keep'; it.chosenName = it.origProdName;
+      renderOperateReview();
+    });
+    const otherBtn = body.querySelector('[data-rev="other"]');
+    otherBtn.addEventListener('click', () => {
+      openPickerCustom(otherBtn, `Page ${it.idx + 1} →`, it.pg.assignedProductId, (prodId) => {
+        const p = state.products.find(x => x.id === prodId);
+        if (!p) return;
+        const isSorter = p.name === it.sorterPick;
+        setScanPageProduct(it.idx, p.id, { confirmed: !isSorter, userSet: !isSorter });
+        it.decision = isSorter ? 'switch' : 'other';
+        it.chosenName = p.name;
+        renderOperateReview();
+      });
+    });
+    body.querySelector('[data-rev="view"]').addEventListener('click', () => {
+      if (state.scan && state.scan.pdfDoc) openViewer(state.scan.pdfDoc, it.idx + 1, it.pg.rotation || 0);
+    });
+    card.appendChild(body);
+    list.appendChild(card);
+  });
+
+  const left = _reviewItems.length - resolved;
+  document.getElementById('review-count').textContent = left === 0
+    ? `All ${_reviewItems.length} reviewed — ready to Operate`
+    : `${resolved} of ${_reviewItems.length} reviewed (${left} left)`;
+  document.getElementById('review-proceed-btn').disabled = left > 0;
+}
+
+document.getElementById('review-cancel-btn').addEventListener('click', closeOperateReview);
+document.getElementById('review-modal').addEventListener('mousedown', (e) => { if (e.target.id === 'review-modal') closeOperateReview(); });
+document.getElementById('review-proceed-btn').addEventListener('click', () => {
+  closeOperateReview();
+  runOperate(); // fresh user click gesture — re-checks conflicts (now all confirmed) and runs Operate
+});
+
+// ---- FIX TAB (TEMP: scan loaded month PDFs, review misfiles, move & replace in folder) ----
+const FIX = { items: [], scanning: false, scannedPages: 0, skippedNoText: 0, pdfCache: {}, lastFeedback: [] };
+
+// Read embedded invisible OCR text layer directly from a pdf.js page into { text, words } with top-left bboxes
+async function pdfPageToOcr(page) {
+  const vp = page.getViewport({ scale: 1 });
+  const tc = await page.getTextContent();
+  const words = [];
+  const textParts = [];
+  for (const item of tc.items) {
+    const raw = String(item.str || '').trim();
+    if (!raw) continue;
+    const tx = pdfjsLib.Util.transform(vp.transform, item.transform);
+    const x0 = tx[4];
+    const h = Math.hypot(tx[2], tx[3]) || Math.abs(item.height) || 8;
+    const y1 = tx[5];
+    const y0 = y1 - h;
+    const totalW = item.width || (raw.length * h * 0.5);
+    textParts.push(raw);
+    const parts = raw.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) {
+      words.push({ text: parts[0], bbox: { x0, y0, x1: x0 + totalW, y1 } });
+    } else {
+      let cur = 0;
+      for (const p of parts) {
+        const pos = raw.indexOf(p, cur);
+        const px0 = x0 + (pos / raw.length) * totalW;
+        const px1 = x0 + ((pos + p.length) / raw.length) * totalW;
+        words.push({ text: p, bbox: { x0: px0, y0, x1: px1, y1 } });
+        cur = pos + p.length;
       }
     }
   }
-  if (results.length === 0) {
-    resultsEl.innerHTML = `<div class="empty"><h3>No matches for "${escapeHtml(q)}"</h3><p>Search covers pages OCR'd in this browser. For older files, open the PDF and use Ctrl+F.</p></div>`;
+  return { text: textParts.join(' '), words };
+}
+
+async function scanFixProducts() {
+  if (FIX.scanning) return;
+  if (!state.products.length) { toast('No products loaded — connect your month folder first', 'error'); return; }
+  FIX.scanning = true;
+  FIX.items = [];
+  FIX.pdfCache = {};
+  FIX.scannedPages = 0;
+  FIX.skippedNoText = 0;
+  const scanBtn = document.getElementById('fix-scan-btn');
+  scanBtn.disabled = true;
+  document.getElementById('fix-apply-btn').disabled = true;
+  document.getElementById('fix-results').innerHTML = '<div class="empty"><h3>Scanning loaded PDFs…</h3><p>Reading embedded OCR text layers locally — no Vision API calls.</p></div>';
+
+  try {
+    if (window._folderSync) await window._folderSync;
+    if (!laLearned) await laRebuildLearned();
+    const names = state.products.map(p => p.name);
+    const withPages = state.products.filter(p => p.pageCount > 0 && p.pdfBytes && p.pdfBytes.length > 100);
+    const totalPages = withPages.reduce((s, p) => s + p.pageCount, 0);
+    let done = 0;
+
+    for (const prod of withPages) {
+      let pdfDoc;
+      try { pdfDoc = await pdfjsLib.getDocument({ data: prod.pdfBytes.slice() }).promise; }
+      catch (err) { console.warn('[Fix scan] could not open', prod.name, err); continue; }
+      FIX.pdfCache[prod.id] = pdfDoc;
+
+      for (let i = 1; i <= pdfDoc.numPages; i++) {
+        done++;
+        if (done % 5 === 0 || done === totalPages) updateGlobalProgress(done, totalPages, `Scanning ${prod.name} (p.${i}/${pdfDoc.numPages})`);
+        try {
+          const page = await pdfDoc.getPage(i);
+          const ocr = await pdfPageToOcr(page);
+          if (ocr.words.length < 8) { FIX.skippedNoText++; continue; }
+          FIX.scannedPages++;
+          const fields = laExtractFields(ocr);
+          const match = laMatch(fields, names, laLearned);
+          const dis = laDisagreementReason(fields, match, prod.name);
+          if (!dis) continue;
+          const targetProd = state.products.find(p => p.name === match.pick) || null;
+          FIX.items.push({
+            id: prod.id + ':' + (i - 1),
+            sourceId: prod.id,
+            sourceName: prod.name,
+            pageIdx: i - 1,
+            fields,
+            match,
+            strong: dis.strong,
+            reason: dis.reason,
+            action: (dis.strong && targetProd) ? 'move' : 'keep', // strong mismatches default to Move; ambers default to Keep
+            targetId: targetProd ? targetProd.id : null,
+            _thumbCvs: null,
+          });
+        } catch (err) {
+          console.warn('[Fix scan]', prod.name, 'p' + i, err);
+        }
+      }
+    }
+
+    // Sort strong mismatches first, then by source product name and page number
+    FIX.items.sort((a, b) => (b.strong - a.strong) || a.sourceName.localeCompare(b.sourceName) || (a.pageIdx - b.pageIdx));
+    hideGlobalProgress();
+    renderFixCards();
+    const strongCnt = FIX.items.filter(x => x.strong).length;
+    toast(`Scan complete — ${strongCnt} likely misfile${strongCnt !== 1 ? 's' : ''} found across ${FIX.scannedPages} pages`, strongCnt ? 'success' : '');
+  } catch (err) {
+    console.error('[Fix scan]', err);
+    hideGlobalProgress();
+    toast('Scan failed: ' + err.message, 'error');
+  } finally {
+    FIX.scanning = false;
+    scanBtn.disabled = false;
+  }
+}
+
+function fixVisibleItems() {
+  const showAmber = document.getElementById('fix-show-amber').checked;
+  return FIX.items.filter(it => showAmber || it.strong);
+}
+
+function updateFixSummaryBar() {
+  const strongCnt = FIX.items.filter(x => x.strong).length;
+  const amberCnt = FIX.items.filter(x => !x.strong).length;
+  const visible = fixVisibleItems();
+  const moveCnt = visible.filter(x => x.action === 'move' && x.targetId && x.targetId !== x.sourceId).length;
+  const delCnt = visible.filter(x => x.action === 'delete').length;
+  const meta = document.getElementById('fix-meta');
+  meta.innerHTML = `<span>Scanned <strong>${FIX.scannedPages}</strong> pages${FIX.skippedNoText ? ` (${FIX.skippedNoText} without text skipped)` : ''}</span>` +
+    `<span class="fix-sev strong">${strongCnt} strong mismatch${strongCnt !== 1 ? 'es' : ''}</span>` +
+    `<span class="fix-sev amber">${amberCnt} amber suspect${amberCnt !== 1 ? 's' : ''}</span>` +
+    `<span style="margin-left:auto;font-weight:600;color:#0f766e;">Pending: ${moveCnt} move${moveCnt !== 1 ? 's' : ''}${delCnt ? `, ${delCnt} delete${delCnt !== 1 ? 's' : ''}` : ''}</span>`;
+  document.getElementById('fix-apply-btn').disabled = (moveCnt + delCnt) === 0;
+  document.getElementById('fix-feedback-btn').disabled = FIX.items.length === 0 && FIX.lastFeedback.length === 0;
+}
+
+async function renderFixCards() {
+  updateFixSummaryBar();
+  const resEl = document.getElementById('fix-results');
+  const visible = fixVisibleItems();
+  if (!visible.length) {
+    resEl.innerHTML = `<div class="empty"><h3>${FIX.items.length ? 'No strong mismatches found' : 'All loaded PDFs look clean!'}</h3>
+      <p>${FIX.items.length ? 'Tick “Also show amber suspects” above if you want to inspect softer close calls.' : 'Every scanned page matched the product PDF it is currently filed in.'}</p></div>`;
     return;
   }
-  resultsEl.innerHTML = results.map(r => `<div class="search-result">
-    <div class="r-header"><span class="r-product">${formatBrandColor(r.productName)}</span><span class="r-page">page ${r.pageIdx + 1}</span></div>
-    <div class="r-snippet">${r.snippet}</div>
-  </div>`).join('');
+
+  resEl.innerHTML = '<div id="fix-grid"></div>';
+  const grid = document.getElementById('fix-grid');
+
+  for (const it of visible) {
+    const card = document.createElement('div');
+    card.className = 'fix-card act-' + it.action;
+
+    const head = document.createElement('div');
+    head.className = 'fix-head';
+    head.innerHTML = `<span class="fix-from">In: ${formatBrandColor(it.sourceName)} · p.${it.pageIdx + 1}</span>
+      <span class="fix-sev ${it.strong ? 'strong' : 'amber'}">${it.strong ? 'Strong mismatch' : 'Amber suspect'}</span>`;
+    card.appendChild(head);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'canvas-wrap';
+    wrap.title = 'Click to open full view';
+    const cvs = it._thumbCvs || document.createElement('canvas');
+    if (!it._thumbCvs) {
+      it._thumbCvs = cvs;
+      const pdfDoc = FIX.pdfCache[it.sourceId];
+      if (pdfDoc) {
+        pdfDoc.getPage(it.pageIdx + 1).then(async (page) => {
+          const vp = page.getViewport({ scale: THUMB_DPI / 72 });
+          cvs.width = vp.width; cvs.height = vp.height;
+          const ctx = cvs.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cvs.width, cvs.height);
+          await page.render({ intent: 'print', canvasContext: ctx, viewport: vp }).promise;
+        }).catch(() => {});
+      }
+    }
+    wrap.appendChild(cvs);
+    wrap.addEventListener('click', () => {
+      const pdfDoc = FIX.pdfCache[it.sourceId];
+      if (pdfDoc) openViewer(pdfDoc, it.pageIdx + 1, 0);
+    });
+    card.appendChild(wrap);
+
+    const f = it.fields || {};
+    const read = [f.customer, f.product].filter(Boolean).join(' · ');
+    const why = (it.match.reasons || []).join(' · ');
+    const badge = document.createElement('div');
+    badge.className = 'auto-badge ' + (it.strong ? 'green' : 'amber');
+    badge.innerHTML = `<span class="auto-lvl">${escapeHtml(it.reason)}</span>${read ? `<span class="auto-read">Read: ${escapeHtml(read)}</span>` : ''}<span class="auto-why">${escapeHtml(why)}</span>`;
+    badge.title = it.reason + '\n' + why;
+    card.appendChild(badge);
+
+    // Target picker row
+    const targetRow = document.createElement('div');
+    targetRow.className = 'fix-target-row';
+    const tProd = state.products.find(p => p.id === it.targetId);
+    const tLabel = document.createElement('span');
+    tLabel.textContent = 'Move to:';
+    const tBtn = document.createElement('button');
+    tBtn.type = 'button';
+    tBtn.className = 'assign-btn';
+    const syncTargetBtn = () => {
+      const p = state.products.find(x => x.id === it.targetId);
+      tBtn.innerHTML = `<span>${p ? formatBrandColor(p.name) : '— pick target —'}</span><span class="caret">▾</span>`;
+    };
+    syncTargetBtn();
+    tBtn.addEventListener('click', () => {
+      openPickerCustom(tBtn, `${it.sourceName} p.${it.pageIdx + 1} →`, it.targetId, (newId) => {
+        it.targetId = newId;
+        it.action = (newId && newId !== it.sourceId) ? 'move' : 'keep';
+        syncTargetBtn();
+        syncCardState();
+      });
+    });
+    targetRow.append(tLabel, tBtn);
+    card.appendChild(targetRow);
+
+    // Action buttons: Move / Keep / Delete
+    const acts = document.createElement('div');
+    acts.className = 'fix-actions';
+    const bMove = document.createElement('button'); bMove.type = 'button'; bMove.className = 'fix-act-btn'; bMove.textContent = '✓ Move';
+    const bKeep = document.createElement('button'); bKeep.type = 'button'; bKeep.className = 'fix-act-btn'; bKeep.textContent = 'Keep where it is';
+    const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'fix-act-btn'; bDel.textContent = '✕ Delete page';
+    const syncCardState = () => {
+      card.className = 'fix-card act-' + it.action;
+      bMove.className = 'fix-act-btn' + (it.action === 'move' ? ' active-move' : '');
+      bKeep.className = 'fix-act-btn' + (it.action === 'keep' ? ' active-keep' : '');
+      bDel.className = 'fix-act-btn' + (it.action === 'delete' ? ' active-delete' : '');
+      targetRow.style.opacity = it.action === 'move' ? '1' : '0.45';
+      updateFixSummaryBar();
+    };
+    bMove.addEventListener('click', () => {
+      if (!it.targetId || it.targetId === it.sourceId) { tBtn.click(); return; }
+      it.action = 'move'; syncCardState();
+    });
+    bKeep.addEventListener('click', () => { it.action = 'keep'; syncCardState(); });
+    bDel.addEventListener('click', () => { it.action = 'delete'; syncCardState(); });
+    acts.append(bMove, bKeep, bDel);
+    card.appendChild(acts);
+
+    syncCardState();
+    grid.appendChild(card);
+  }
 }
-function refreshSearchMeta() {
-  const count = p => Object.values(p.ocrByPage || {}).filter(o => o && o.text && o.text !== 'burned_in').length;
-  const totalPages = state.products.reduce((s, p) => s + count(p), 0);
-  const totalProducts = state.products.filter(p => count(p) > 0).length;
-  document.getElementById('search-meta').textContent =
-    totalPages === 0 ? 'Nothing indexed in this browser yet. Run OCR first.' : `${totalPages} pages searchable across ${totalProducts} products.`;
+
+function buildFixFeedbackSnapshot() {
+  return FIX.items.map(it => {
+    const tProd = state.products.find(p => p.id === it.targetId);
+    const finalName = it.action === 'move' && tProd ? tProd.name : (it.action === 'delete' ? '__DELETED__' : it.sourceName);
+    return {
+      t: new Date().toISOString(),
+      source: it.sourceName,
+      page: it.pageIdx + 1,
+      read: it.fields || {},
+      auto: { pick: it.match.pick || null, level: it.match.level, score: it.match.score, strong: it.strong, reason: it.reason, reasons: it.match.reasons || [] },
+      action: it.action,
+      final: finalName,
+      changed: finalName !== it.sourceName,
+    };
+  });
 }
+
+function exportFixFeedback() {
+  const rows = FIX.items.length ? buildFixFeedbackSnapshot() : FIX.lastFeedback;
+  if (!rows.length) { toast('Nothing to export — run a Fix scan first', 'error'); return; }
+  const out = {
+    app: 'LineAssemblyHub',
+    type: 'fix-feedback',
+    version: (document.querySelector('.tag') || {}).textContent || '',
+    exported: new Date().toISOString(),
+    pages: rows.length,
+    moved: rows.filter(r => r.action === 'move').length,
+    deleted: rows.filter(r => r.action === 'delete').length,
+    kept: rows.filter(r => r.action === 'keep').length,
+    rows,
+  };
+  const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `fix-feedback-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(`Exported ${rows.length} fix review records`, 'success');
+}
+
+async function applyFixChanges() {
+  const visible = fixVisibleItems();
+  const moves = visible.filter(it => it.action === 'move' && it.targetId && it.targetId !== it.sourceId);
+  const deletes = visible.filter(it => it.action === 'delete');
+  if (!moves.length && !deletes.length) { toast('No moves or deletes selected', 'error'); return; }
+
+  // Snapshot feedback right away so you can export it afterwards
+  FIX.lastFeedback = buildFixFeedbackSnapshot();
+  document.getElementById('fix-feedback-btn').disabled = false;
+
+  // Re-grant folder access while we still have the click gesture
+  await ensureFolderAccess();
+  const isFolderActive = await checkFolderConnection();
+  if (!isFolderActive) {
+    if (!confirm('Your month folder is not connected.\n\nOK = apply changes and download the modified PDFs to your Downloads folder\nCancel = stop so you can connect the month folder first')) return;
+  }
+
+  const applyBtn = document.getElementById('fix-apply-btn');
+  applyBtn.disabled = true;
+  document.getElementById('fix-scan-btn').disabled = true;
+
+  try {
+    // Group removals & additions by product ID
+    const removals = {};   // prodId -> Set(pageIdx)
+    const additions = {};  // targetId -> Array({ sourceId, pageIdx })
+    for (const it of moves) {
+      (removals[it.sourceId] = removals[it.sourceId] || new Set()).add(it.pageIdx);
+      (additions[it.targetId] = additions[it.targetId] || []).push({ sourceId: it.sourceId, pageIdx: it.pageIdx });
+    }
+    for (const it of deletes) {
+      (removals[it.sourceId] = removals[it.sourceId] || new Set()).add(it.pageIdx);
+    }
+
+    const touchedIds = [...new Set([...Object.keys(removals), ...Object.keys(additions)])];
+    // Load ALL affected original PDFs BEFORE mutating any product (safe even for A <-> B swaps!)
+    const origDocs = {};
+    const origOcr = {};
+    for (const id of touchedIds) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) continue;
+      origOcr[id] = p.ocrByPage || {};
+      if (p.pageCount > 0 && p.pdfBytes && p.pdfBytes.length > 100) {
+        origDocs[id] = await PDFLib.PDFDocument.load(p.pdfBytes.slice());
+      }
+    }
+
+    let savedToFolder = 0, downloaded = 0, emptied = [];
+    let step = 0;
+    for (const id of touchedIds) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) continue;
+      step++;
+      updateGlobalProgress(step - 1, touchedIds.length, `Updating & saving ${p.name}…`);
+
+      const newDoc = await PDFLib.PDFDocument.create();
+      const newOcr = {};
+      const remSet = removals[id] || new Set();
+      const srcDoc = origDocs[id];
+
+      // 1. Keep all non-removed pages from this product (preserves original image + embedded OCR layer!)
+      if (srcDoc) {
+        const keptIdx = [];
+        for (let k = 0; k < srcDoc.getPageCount(); k++) if (!remSet.has(k)) keptIdx.push(k);
+        if (keptIdx.length) {
+          const copied = await newDoc.copyPages(srcDoc, keptIdx);
+          copied.forEach((pg, nIdx) => {
+            newDoc.addPage(pg);
+            const oldIdx = keptIdx[nIdx];
+            if (origOcr[id][oldIdx]) newOcr[nIdx] = origOcr[id][oldIdx];
+          });
+        }
+      }
+
+      // 2. Append incoming moved pages from their original source PDFs (preserves image + embedded OCR layer!)
+      for (const add of (additions[id] || [])) {
+        const fromDoc = origDocs[add.sourceId];
+        if (!fromDoc) continue;
+        const [copiedPg] = await newDoc.copyPages(fromDoc, [add.pageIdx]);
+        const newIdx = newDoc.getPageCount();
+        newDoc.addPage(copiedPg);
+        if (origOcr[add.sourceId] && origOcr[add.sourceId][add.pageIdx]) {
+          newOcr[newIdx] = origOcr[add.sourceId][add.pageIdx];
+        } else {
+          newOcr[newIdx] = { text: 'burned_in', words: [], preExisting: true };
+        }
+      }
+
+      const newBytes = await newDoc.save();
+      p.pdfBytes = newBytes;
+      p.pageCount = newDoc.getPageCount();
+      p.ocrByPage = newOcr;
+      p.lastUpdated = new Date().toISOString();
+      await dbPut('products', p);
+      if (p.pageCount === 0) emptied.push(p.name);
+
+      if (isFolderActive) {
+        const ok = await saveProductToFolder(p, newBytes);
+        if (ok) savedToFolder++;
+        else {
+          downloadPdf(newBytes, p.sourceFileName || (p.name + '.pdf'));
+          downloaded++;
+          await new Promise(r => setTimeout(r, 400));
+        }
+      } else {
+        downloadPdf(newBytes, p.sourceFileName || (p.name + '.pdf'));
+        downloaded++;
+        await new Promise(r => setTimeout(r, 400));
+      }
+    }
+
+    updateGlobalProgress(touchedIds.length, touchedIds.length, 'Fix & Replace complete');
+    setTimeout(hideGlobalProgress, 1500);
+    updateProductsList();
+    updateStorageStatus();
+
+    const summary = [
+      `${moves.length} page${moves.length !== 1 ? 's' : ''} moved${deletes.length ? `, ${deletes.length} deleted` : ''}`,
+      savedToFolder ? `${savedToFolder} file${savedToFolder !== 1 ? 's' : ''} replaced in ${folderHandle ? folderHandle.name : 'folder'}` : '',
+      downloaded ? `${downloaded} file${downloaded !== 1 ? 's' : ''} downloaded` : '',
+      emptied.length ? `Now empty (0 pages): ${emptied.join(', ')}` : '',
+    ].filter(Boolean);
+
+    FIX.items = [];
+    FIX.pdfCache = {};
+    document.getElementById('fix-meta').innerHTML = `<strong style="color:#166534;">✓ Fix complete:</strong> ${escapeHtml(summary.join(' · '))}`;
+    document.getElementById('fix-results').innerHTML = `<div class="empty">
+      <h3 style="color:#166534;">✓ Rearranged &amp; saved!</h3>
+      <p>${escapeHtml(summary.join(' · '))}</p>
+      <p style="margin-top:8px;">You can click <strong>⬇ Export fix feedback</strong> to save a record of what was moved, or <strong>🔍 Scan Loaded PDFs</strong> again to verify everything is clean.</p>
+    </div>`;
+    showOperateStatus('ok', 'Fix & Replace complete', summary);
+    toast('✓ Pages moved & files replaced', 'success');
+    tabAlert('✅ Fix complete');
+  } catch (err) {
+    console.error('[Fix apply]', err);
+    hideGlobalProgress();
+    toast('Fix failed: ' + err.message, 'error');
+  } finally {
+    document.getElementById('fix-scan-btn').disabled = false;
+    if (FIX.items.length) updateFixSummaryBar();
+    else {
+      document.getElementById('fix-apply-btn').disabled = true;
+      document.getElementById('fix-feedback-btn').disabled = FIX.lastFeedback.length === 0;
+    }
+  }
+}
+
+document.getElementById('fix-scan-btn').addEventListener('click', scanFixProducts);
+document.getElementById('fix-show-amber').addEventListener('change', renderFixCards);
+document.getElementById('fix-apply-btn').addEventListener('click', applyFixChanges);
+document.getElementById('fix-feedback-btn').addEventListener('click', exportFixFeedback);
 
 // ---- STARTUP ----
 async function init() {
@@ -3961,7 +4624,6 @@ async function init() {
   state.products = (await dbGetAll('products')) || [];
   updateProductsList();
   updateStorageStatus();
-  refreshSearchMeta();
   restoreOperateStatus();
   mixingRefreshButtons();
   laRebuildLearned().catch(e => console.warn('[Learn]', e));
