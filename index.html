@@ -254,6 +254,7 @@
   .brand-aldi { color: #005aa0; font-weight: 700; }
   .brand-asda { color: #78be20; font-weight: 700; }
   .brand-ocado { color: #9333ea; font-weight: 700; }
+  .brand-tesco { color: #dc2626; font-weight: 700; }
   .brand-ms-badge { background: #111; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 0.9em; letter-spacing: 0.5px; }
 </style>
 </head>
@@ -277,7 +278,7 @@
     </svg>
   </div>
   <h1 id="app-title" title="Toggle API Keys">LineAssemblyHub</h1>
-  <span class="tag">v57</span>
+  <span class="tag">v58</span>
   <div class="status" id="storage-status" title="Browser local storage allocation">–</div>
   <span id="vision-badge" title="Google Vision API status" style="font-size:11px;padding:2px 7px;border-radius:3px;background:#374151;color:#9ca3af;font-weight:600;cursor:default;">Vision –</span>
   <span id="correction-badge" title="Correction API status (live-confirmed after first successful call)" style="font-size:11px;padding:2px 7px;border-radius:3px;background:#374151;color:#9ca3af;font-weight:600;cursor:default;">Correction –</span>
@@ -668,6 +669,7 @@ function formatBrandColor(name) {
   esc = esc.replace(/Aldi/gi, '<span class="brand-aldi">$&</span>');
   esc = esc.replace(/ASDA/gi, '<span class="brand-asda">$&</span>');
   esc = esc.replace(/Ocado/gi, '<span class="brand-ocado">$&</span>');
+  esc = esc.replace(/Tesco/gi, '<span class="brand-tesco">$&</span>');
   esc = esc.replace(/M&amp;S/gi, '<span class="brand-ms-badge">$&</span>');
   return esc;
 }
@@ -680,6 +682,7 @@ function productOptionsHtml() {
     if (nameL.includes('aldi')) style = 'color: #005aa0; font-weight: bold;';
     else if (nameL.includes('asda')) style = 'color: #78be20; font-weight: bold;';
     else if (nameL.includes('ocado')) style = 'color: #9333ea; font-weight: bold;';
+    else if (nameL.includes('tesco')) style = 'color: #dc2626; font-weight: bold;';
     else if (nameL.includes('m&s')) style = 'background-color: #1a1a1a; color: #ffffff; font-weight: bold;';
     return `<option value="${p.id}" style="${style}">${escapeHtml(p.name)}</option>`;
   }).join('');
@@ -1099,10 +1102,10 @@ const LA_PICKER_LAYOUT = [
   [{ cust: 'Co-op' }, { cust: 'Iceland' }, { order: [
     'M&S Jalapeno and Herb Spatchcock', 'M&S AYR Rotisserie', 'M&S Garlic and Herb', 'M&S PSO'] }],
   [{ order: [
-    'M&S Hot Deli Butter Basted', 'M&S Hot Deli Piri Piri',
+    'M&S Hot Deli Butter Basted', 'M&S Hot Deli BBQ', 'M&S Hot Deli Piri Piri',
     'M&S Salt and Pepper BDF', 'M&S Aromatic Butter BDF', 'M&S BBQ Marinated BDF', 'M&S Salt and Pepper Dine In',
     'M&S Butter Basted Joints', 'M&S Rotisserie Joints'] }, { cust: 'M&S' }],
-  [{ cust: 'Ocado' }, { rest: true }],
+  [{ cust: 'Ocado' }, { cust: 'Tesco' }, { rest: true }],
 ];
 function pickerColumns(products) {
   const left = new Map(products.map(p => [laNormName(p.name), p]));
@@ -2887,48 +2890,64 @@ async function renderMixingThumbs(fileIdx) {
 // Liner/Tray, Spec tare) and scores every product. Customer decides the group, Product words
 // decide within it, and the code/line/tare rules settle the known look-alike pairs.
 
-const LA_CUSTOMERS = ['ALDI', 'ASDA', 'MS', 'OCADO', 'COOP', 'ICELAND', 'BOOTHS', 'COSTCO'];
-const LA_CUSTOMER_LABEL = { ALDI: 'Aldi', ASDA: 'Asda', MS: 'M&S', OCADO: 'Ocado', COOP: 'Co-op', ICELAND: 'Iceland', BOOTHS: 'Booths', COSTCO: 'Costco' };
+const LA_CUSTOMERS = ['ALDI', 'ASDA', 'MS', 'OCADO', 'COOP', 'ICELAND', 'BOOTHS', 'COSTCO', 'TESCO'];
+const LA_CUSTOMER_LABEL = { ALDI: 'Aldi', ASDA: 'Asda', MS: 'M&S', OCADO: 'Ocado', COOP: 'Co-op', ICELAND: 'Iceland', BOOTHS: 'Booths', COSTCO: 'Costco', TESCO: 'Tesco' };
 
 // Known products and Birat's rules. Names are the exact file names in the month folder.
 const LA_CATALOGUE = [
-  { n: 'Aldi Extra Tasty', c: 'ALDI', k: { EXTRA: 2, TASTY: 2 }, tare: '32', filmNum: '188' },
-  { n: 'Aldi Garlic and Herb Spatchcock', c: 'ALDI', k: { GARLIC: 3, HERB: 2, SPATCHCOCK: 1 } },
-  { n: 'Aldi PSO', c: 'ALDI', k: { PSO: 4, PORK: 2, SAGE: 2, ONION: 2 } },
-  { n: 'Aldi Rotisserie Spatchcock', c: 'ALDI', k: { ROTISSERIE: 3, SPATCHCOCK: 1 }, sleeveNum: '177' },
-  { n: 'Asda Extra Tasty Large', c: 'ASDA', k: { EXTRA: 2, TASTY: 2, LARGE: 3 }, filmNum: '521' },
-  { n: 'Asda Extra Tasty Small', c: 'ASDA', k: { EXTRA: 2, TASTY: 2, SMALL: 3 }, filmNum: '531' },
-  { n: 'Asda Piri Piri Spatchcock', c: 'ASDA', k: { PIRI: 4, PERI: 4 } },
-  { n: 'Asda PSO', c: 'ASDA', k: { PSO: 4, PORK: 2, SAGE: 2, ONION: 2 } },
+  { n: 'Aldi Extra Tasty', c: 'ALDI', k: { EXTRA: 2, TASTY: 2 }, tare: '32', filmNum: ['188'] },
+  { n: 'Aldi Garlic and Herb Spatchcock', c: 'ALDI', k: { GARLIC: 3, HERB: 2, SPATCHCOCK: 1 }, line: '2', tare: '50', tray: '223320-805', filmFam: 'aldisp', sleeveNum: ['175'] },
+  { n: 'Aldi Maple', c: 'ALDI', k: { MAPLE: 5, PSO: 2, PORK: 1, SAGE: 1, ONION: 1 }, line: '3', tare: '52', sleeveNum: ['304'], filmFam: 'xmas', tray: '322040' },
+  { n: 'Aldi PSO', c: 'ALDI', k: { PSO: 4, PORK: 2, SAGE: 2, ONION: 2 }, tare: '32', filmNum: ['187'] },
+  { n: 'Aldi Rotisserie Spatchcock', c: 'ALDI', k: { ROTISSERIE: 3, SPATCHCOCK: 1 }, line: '2', tare: '50', tray: '223320-805', filmFam: 'aldisp', sleeveNum: ['177'] },
+  { n: 'Asda Extra Tasty Large', c: 'ASDA', k: { EXTRA: 2, TASTY: 2, LARGE: 3 }, tare: '32', filmNum: ['521'] },
+  { n: 'Asda Extra Tasty Small', c: 'ASDA', k: { EXTRA: 2, TASTY: 2, SMALL: 3 }, tare: '30', tray: '221020', filmNum: ['531'] },
+  { n: 'Asda Piri Piri Spatchcock', c: 'ASDA', k: { PIRI: 4, PERI: 4 }, line: '2', tare: '50', tray: '223320-808', sleeveNum: ['806'] },
+  { n: 'Asda PSO', c: 'ASDA', k: { PSO: 4, PORK: 2, SAGE: 2, ONION: 2 }, tare: '32', filmNum: ['651'] },
   { n: 'Asda Lemon and Herb Spatchcock', c: 'ASDA', k: { LEMON: 5, HERB: 1 } },
-  { n: 'Booths Rotisserie', c: 'BOOTHS', k: { ROTISSERIE: 2 } },
-  { n: 'Co-op Garlic and Herb', c: 'COOP', k: { GARLIC: 3, HERB: 2 } },
+  { n: 'Booths Hot Cooked', c: 'BOOTHS', k: { HOT: 2, COOKED: 4 }, tray: 'PLNGG103' },
+  { n: 'Booths Rotisserie', c: 'BOOTHS', k: { ROTISSERIE: 3 } },
+  { n: 'Co-op Garlic and Herb', c: 'COOP', k: { GARLIC: 3, HERB: 2 }, filmNum: ['416', '417'] },
   { n: 'Costco Rotisserie', c: 'COSTCO', k: { ROTISSERIE: 2 } },
-  { n: 'Iceland Extra Tasty', c: 'ICELAND', k: { EXTRA: 2, TASTY: 2 }, filmNum: '115' },
-  { n: 'M&S AYR Rotisserie', c: 'MS', k: { AYR: 5, ROTISSERIE: 2 }, tray: '221165', tare: '44', filmNum: '936' },
-  { n: 'M&S Aromatic Butter BDF', c: 'MS', k: { AROMATIC: 5, INDIAN: 5, BUTTER: 1 }, tare: '60', sleeveNum: '027' },
-  { n: 'M&S BBQ Marinated BDF', c: 'MS', k: { BBQ: 4, MARINATED: 2 }, tare: '60', sleeveNum: '025' },
-  { n: 'M&S Butter Basted Joints', c: 'MS', k: { BUTTER: 2, BASTED: 2, JOINTS: 3 }, line: '5', tray: '320997', tare: '18', pair: 'joints' },
-  { n: 'M&S Garlic and Herb', c: 'MS', k: { GARLIC: 3, HERB: 2 }, filmNum: '935' },
-  { n: 'M&S Hot Deli BBQ', c: 'MS', k: { BBQ: 2, HOT: 1, DELI: 1 }, discontinued: true },
-  { n: 'M&S Hot Deli Butter Basted', c: 'MS', k: { BUTTER: 2, BASTED: 2, HOT: 2, DELI: 2 }, line: '1', pack: 'PLUMA003', sleeveNum: '003' },
-  { n: 'M&S Hot Deli Piri Piri', c: 'MS', k: { PIRI: 4, PERI: 4, HOT: 1, DELI: 1 }, line: '1', pack: 'PLUMA003', sleeveNum: '003' },
-  { n: 'M&S Jalapeno and Herb Spatchcock', c: 'MS', k: { JALAPENO: 5, GREEN: 3, CHILLI: 4, CHILI: 4, CHILLY: 4, HERB: 1 }, sleeveNum: '998' },
-  { n: 'M&S PSO', c: 'MS', k: { PSO: 4, PORK: 2, SAGE: 2, ONION: 2 }, filmNum: '937' },
-  { n: 'M&S Rotisserie Joints', c: 'MS', k: { ROTISSERIE: 3, JOINTS: 3 }, line: '5', tray: '320997', tare: '18', pair: 'joints' },
-  { n: 'M&S Salt and Pepper BDF', c: 'MS', k: { SALT: 2, PEPPER: 2 }, sleeve: '9', tare: '60', sleeveNum: '029' },
-  { n: 'M&S Dine In', c: 'MS', alias: ['M&S Salt and Pepper Dine In'], k: { DINE: 5, PROMO: 5, SALT: 2, PEPPER: 2 }, sleeve: '7' },
-  { n: 'Ocado CROWN', c: 'OCADO', k: { CROWN: 5, SALT: 2, PEPPER: 2 }, filmNum: '095', sleeveNum: '816' },
-  { n: 'Ocado Extra Tasty', c: 'OCADO', k: { EXTRA: 2, TASTY: 2 }, filmNum: '925' },
-  { n: 'Ocado Garlic and Herb', c: 'OCADO', k: { GARLIC: 3, HERB: 2 }, filmNum: '926' },
-  { n: 'Ocado PSO', c: 'OCADO', k: { PSO: 4, PORK: 2, SAGE: 2, ONION: 2 } },
+  { n: 'Iceland Extra Tasty', c: 'ICELAND', k: { EXTRA: 2, TASTY: 2 }, tare: '32', filmNum: ['115'] },
+  { n: 'M&S AYR Rotisserie', c: 'MS', k: { AYR: 5, ROTISSERIE: 2 }, tray: '221165', tare: '44', filmNum: ['936'] },
+  { n: 'M&S Aromatic Butter BDF', c: 'MS', k: { AROMATIC: 5, INDIAN: 5, BUTTER: 1 }, tare: '60', filmFam: 'bdf', sleeveNum: ['027'] },
+  { n: 'M&S BBQ Marinated BDF', c: 'MS', k: { BBQ: 4, MARINATED: 2 }, tare: '60', filmFam: 'bdf', sleeveNum: ['025', '023'] },
+  { n: 'M&S Butter Basted Joints', c: 'MS', k: { BUTTER: 2, BASTED: 2, JOINTS: 3 }, line: '5', tray: '320997', tare: '18', filmFam: 'joints', softSleeve: '994', pair: 'joints' },
+  { n: 'M&S Garlic and Herb', c: 'MS', k: { GARLIC: 3, HERB: 2 }, tray: '221165', tare: '44', filmNum: ['935'] },
+  { n: 'M&S Hot Deli BBQ', c: 'MS', k: { BBQ: 4, HOT: 1, DELI: 1 }, line: '1', filmFam: 'hotdeli', pack: 'PLUMA003', sleeveNum: ['003'], tray: 'PLNGG102' },
+  { n: 'M&S Hot Deli Butter Basted', c: 'MS', k: { BUTTER: 2, BASTED: 2, HOT: 2, DELI: 2 }, line: '1', filmFam: 'hotdeli', pack: 'PLUMA003', sleeveNum: ['003'], tray: 'PLNGG101' },
+  { n: 'M&S Hot Deli Piri Piri', c: 'MS', k: { PIRI: 4, PERI: 4, HOT: 1, DELI: 1 }, line: '1', filmFam: 'hotdeli', pack: 'PLUMA003', sleeveNum: ['003'], tray: 'PLNGG102' },
+  { n: 'M&S Jalapeno and Herb Spatchcock', c: 'MS', k: { JALAPENO: 5, GREEN: 3, CHILLI: 4, CHILI: 4, CHILLY: 4, HERB: 1 }, line: '2', tare: '60', tray: '223320-808', sleeveNum: ['998'] },
+  { n: 'M&S PSO', c: 'MS', k: { PSO: 4, PORK: 2, SAGE: 2, ONION: 2 }, tare: '62', tray: '322040', filmNum: ['937'] },
+  { n: 'M&S Rotisserie Joints', c: 'MS', k: { ROTISSERIE: 3, JOINTS: 3 }, line: '5', tray: '320997', tare: '18', filmFam: 'joints', softSleeve: '993', pair: 'joints' },
+  { n: 'M&S Salt and Pepper BDF', c: 'MS', k: { SALT: 2, PEPPER: 2 }, tare: '60', filmFam: 'bdf', sleeveNum: ['029'] },
+  { n: 'M&S Dine In', c: 'MS', alias: ['M&S Salt and Pepper Dine In'], k: { DINE: 5, PROMO: 5, SALT: 1, PEPPER: 1 }, exactKeys: ['DINE'] },
+  { n: 'Ocado CROWN', c: 'OCADO', k: { CROWN: 5, SALT: 2, PEPPER: 2 }, line: '2', tare: '28', tray: '221920', filmNum: ['095'], sleeveNum: ['816'] },
+  { n: 'Ocado Extra Tasty', c: 'OCADO', k: { EXTRA: 2, TASTY: 2 }, tare: '36', filmNum: ['925'] },
+  { n: 'Ocado Garlic and Herb', c: 'OCADO', k: { GARLIC: 3, HERB: 2 }, tare: '36', filmNum: ['926'] },
+  { n: 'Ocado PSO', c: 'OCADO', k: { PSO: 4, PORK: 2, SAGE: 2, ONION: 2 }, tare: '36', filmNum: ['927'] },
+  { n: 'Tesco CROWN', c: 'TESCO', k: { CROWN: 5 }, tare: '32', tray: '420959', filmFam: 'xmas', softSleeve: '090' },
+  { n: 'Tesco Finest Ultimate', c: 'TESCO', k: { FINEST: 5, ULTIMATE: 5, PANCETTA: 4, PANCHETTA: 4, PCCS: 4, PSO: 3, STUFFING: 3, PORK: 2 }, tare: '52', tray: '322040', filmFam: 'xmas', sleeveNum: ['092'] },
+  { n: 'Tesco Salt Pepper Thyme CIB', c: 'TESCO', k: { SALT: 2, PEPPER: 2, THYME: 4, CIB: 4 }, tare: '50', tray: '421619', filmNum: ['086'] },
 ];
 
-// Codes read often enough on your sheets to be trusted. A code in this set counts against the
-// products it does not belong to; 998 is left out of that because it is also read for 993.
-const LA_SLEEVE_NUMS = new Set(['003', '025', '027', '029', '177', '816']);
-const LA_FILM_NUMS = new Set(['095', '115', '188', '521', '531', '925', '926', '935', '936', '937']);
-const LA_STOP = new Set(['AND', 'THE', 'OF', 'MS', 'BDF', 'OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'SEPT']);
+// Codes read often enough on your sheets to be trusted. A code in LA_SLEEVE_NUMS / LA_FILM_NUMS
+// counts against products it does not belong to; 998/993/994/090 are kept soft to avoid misread traps.
+const LA_SLEEVE_NUMS = new Set(['003', '025', '027', '029', '092', '175', '177', '304', '806', '816']);
+const LA_SLEEVE_ALL = new Set([...LA_SLEEVE_NUMS, '023', '090', '993', '994', '998']);
+const LA_FILM_NUMS = new Set(['086', '095', '115', '187', '188', '416', '417', '521', '531', '651', '925', '926', '927', '935', '936', '937']);
+const LA_MS_FILMS = new Set(['935', '936', '937']);
+const LA_MS_SLEEVES = new Set(['003', '025', '023', '027', '029', '993', '994', '998']);
+const LA_OCADO_FILMS = new Set(['095', '925', '926', '927']);
+const LA_OCADO_SLEEVES = new Set(['816']);
+const LA_STOP = new Set([
+  'AND', 'THE', 'OF', 'MS', 'BDF', 'WITH', 'FOR', 'CHICKEN', 'WHOLE', 'XMAS',
+  'OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'SEPT',
+  'LINE', 'SHIFT', 'ASSEMBLY', 'SHEET', 'BRINE', 'BATCH', 'UNIQUE', 'STEP', 'ONCE',
+  'DATE', 'USE', 'BY', 'USEBY', 'CUSTOMER', 'PRODUCT', 'NAME', 'RECORD', 'WEIGHT',
+  'ACTUAL', 'PACKAGING', 'TARE', 'OCADO', 'OVADO', 'SCADO', 'NH'
+]);
 
 function laNormName(s) { return String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, ''); }
 
@@ -2951,20 +2970,34 @@ function laDetectCustomer(raw, learnedCust) {
   let s = String(raw || '').toUpperCase();
   // The scanner sometimes doubles letters: "M M + + S S OCADO" is "M + S OCADO"
   s = s.replace(/\b([A-Z])\s+\1\b/g, '$1').replace(/([&+])\s*\1/g, '$1');
+  // Strip printed form header words that sometimes leak into the Customer box
+  s = s.replace(/\b(CUSTOMER|PRODUCT|NAME|DATE|LINE|SHIFT|ASSEMBLY|SHEET|USE|BY)\b:?/g, ' ');
   const compact = s.replace(/[^A-Z0-9&+]/g, '');
   if (!compact) return null;
-  if (/M\s*[&+]\s*S/.test(s) || /\bM\s+S\b/.test(s) || /^(MS|MAS|MIS|MKS|MTS|M5|MNS|M\+S|M&S|MES|MAND|MANDS)/.test(compact) || /MARKS/.test(compact)) return 'MS';
-  // "M&S Ocado" (any M/S marker written next to OCADO) is an M&S product, not Ocado's own
-  if (/OCADO/.test(compact) && /(^|[^A-Z])(M|MS|[&+]\s*S)([^A-Z]|$)/.test(s.replace(/OCADO/g, ' '))) return 'MS';
-  const letters = compact.replace(/[^A-Z]/g, '');
+  if (/M\s*[&+\/]\s*S/.test(s) || /\bM\s+S\b/.test(s) ||
+      /^(MS|MAS|MIS|MKS|MTS|MYS|MMS|MOS|MHS|M8S|M5|MNS|MXS|M\+S|M&S|MES|MAND|MANDS)/.test(compact) ||
+      /MARKS/.test(compact)) return 'MS';
+  // "M&S Ocado" (any M/S marker written next to OCADO/OVADO/SCADO/OCANO) is an M&S product, not Ocado's own
+  if (/(OCAD|OVAD|SCAD|OCAN|COAD)/.test(compact) && /(^|[^A-Z])(M|MS|MAS|MIS|MTS|MYS|MES|M8S|[&+]\s*S)([^A-Z]|$)/.test(s.replace(/[A-Z]*(OCAD|OVAD|SCAD|OCAN|COAD)[A-Z]*/g, ' '))) return 'MS';
+  if (/^\+S$/.test(compact)) return 'MS';
+  // Co-op misreads like "00-09", "CO-09", "C007"
+  if (/^[C0O][0O][-\s.]*[0O][P97]$/.test(s.trim())) return 'COOP';
+  // Cyrillic Tesco misread ("Тайсо")
+  if (/ТАЙСО|ТЕСКО/i.test(String(raw || ''))) return 'TESCO';
+  const letters = compact.replace(/0/g, 'O').replace(/[^A-Z]/g, '');
   if (learnedCust && learnedCust[compact]) return learnedCust[compact];
+  const words = s.split(/[^A-Z0-9]+/).map(w => w.replace(/0/g, 'O').replace(/[^A-Z]/g, '')).filter(w => w.length >= 3);
   let best = null, bs = 0;
-  const keys = { ALDI: 'ALDI', ASDA: 'ASDA', OCADO: 'OCADO', COOP: 'COOP', ICELAND: 'ICELAND', BOOTHS: 'BOOTHS', COSTCO: 'COSTCO' };
+  const keys = { ALDI: 'ALDI', ASDA: 'ASDA', OCADO: 'OCADO', COOP: 'COOP', ICELAND: 'ICELAND', BOOTHS: 'BOOTHS', COSTCO: 'COSTCO', TESCO: 'TESCO' };
   for (const [k, v] of Object.entries(keys)) {
-    const sim = Math.max(laSim(letters, k), letters.includes(k) ? 1 : 0, laSim(letters.slice(0, k.length), k) * 0.95);
+    let sim = Math.max(laSim(letters, k), letters.includes(k) ? 1 : 0, laSim(letters.slice(0, k.length), k) * 0.95);
+    for (const w of words) {
+      if (w === k) sim = Math.max(sim, 1.05);
+      else if (Math.abs(w.length - k.length) <= 1) sim = Math.max(sim, laSim(w, k));
+    }
     if (sim > bs) { bs = sim; best = v; }
   }
-  return bs >= 0.6 ? best : null;
+  return bs >= 0.65 ? best : null;
 }
 
 // Clean the Product box into comparable words
@@ -2972,12 +3005,15 @@ function laProductTokens(raw) {
   let s = ' ' + String(raw || '').toUpperCase() + ' ';
   s = s.replace(/\bG\s*[\/+&]\s*H\b/g, ' GARLIC HERB ')
        .replace(/\bL\s*[\/+&]\s*H\b/g, ' LEMON HERB ')
-       .replace(/\bS\s*[\/+&]\s*P\b/g, ' SALT PEPPER ')
-       .replace(/\bB\s*\.?\s*B\s*\.?\s*[Q8]\b\.?/g, ' BBQ ')
-       .replace(/(?:^|\s)(?:13|B)\s*\.\s*(?:13|B)\s*\.?\s*[Q8]?(?=[\s.]|$)/g, ' BBQ ')
-       .replace(/\bP\s*\.?\s*[S5]\s*\.?\s*[O0]\b\.?/g, ' PSO ')
+       .replace(/\bS\s*[\/+&T]\s*P\b/g, ' SALT PEPPER ')
+       .replace(/\bB\s*[\/|+&]\s*B\b/g, ' BUTTER BASTED ')
+       .replace(/\bB\s*\.?\s*B\s*\.?\s*[QG8O90]\b\.?/g, ' BBQ ')
+       .replace(/(?:^|\s)(?:13|B)\s*\.\s*(?:13|B)\s*\.?\s*[Q84]?\d*(?=[\s.]|$)/g, ' BBQ ')
+       .replace(/\bP\s*\.?\s*[S5]\s*\.?\s*[O0A]\b\.?/g, ' PSO ')
        .replace(/\bP\s*&\s*O\b/g, ' PSO ')
-       .replace(/^\s*[P9375]\s*[S5]\s*[O0]\b/, ' PSO ');
+       .replace(/(?:^|\s)[P9375]\s*[S5]\s*[O0](?=\s|$)/g, ' PSO ')
+       .replace(/\b(?:1950|950|750|350)\b/g, ' PSO ')
+       .replace(/\bP(?:CCS|HCS|CHCS|EES)\b/g, ' PCCS ');
   const out = [];
   for (let t of s.split(/[^A-Z0-9]+/)) {
     if (!t) continue;
@@ -2985,16 +3021,17 @@ function laProductTokens(raw) {
     if (t.length >= 3 && digits === t.length) continue;           // dates / numbers
     if (digits > 0 && digits >= t.length / 2 && t.length > 3) continue;
     if (t.length <= 3) t = t.replace(/0/g, 'O').replace(/5/g, 'S').replace(/8/g, 'B');
-    if (t === 'P3O' || t === 'PSD' || t === 'PS') t = 'PSO';
+    if (t === 'P3O' || t === 'PSD' || t === 'PS' || t === 'PSA' || t === 'PJO') t = 'PSO';
     if (t.length < 2 || LA_STOP.has(t)) continue;
     out.push(t);
   }
   return out;
 }
 
-function laKeywordHit(tokens, compact, K) {
+function laKeywordHit(tokens, compact, K, exactOnly) {
   for (const t of tokens) {
     if (t === K) return 1;
+    if (exactOnly) continue;
     if (K.length <= 3) { if (t.length === 3 && laLev(t, K) <= 1 && t[0] === K[0]) return 0.7; continue; }
     if (t.length >= 4) {
       const sim = laSim(t, K);
@@ -3004,8 +3041,9 @@ function laKeywordHit(tokens, compact, K) {
       if (K.length >= 6 && t.length >= 5 && t.length < K.length && laSim(t, K.slice(0, t.length)) >= 0.8) return 0.75; // "ROTIS" for ROTISSERIE
     }
   }
+  if (exactOnly) return 0;
   if (K.length >= 5 && compact.includes(K)) return 0.85;
-  if (K.length >= 4 && compact.length >= K.length) {
+  if (K.length >= 5 && compact.length >= K.length) {
     let bestW = 0;
     for (let i = 0; i + K.length <= compact.length; i++) bestW = Math.max(bestW, laSim(compact.substr(i, K.length), K));
     if (bestW >= 0.75) return 0.6 * bestW;
@@ -3015,17 +3053,60 @@ function laKeywordHit(tokens, compact, K) {
 }
 
 function laDigits(s) { return String(s || '').replace(/[OoQD]/g, '0').replace(/[Il|]/g, '1').replace(/[^0-9]/g, ''); }
-function laFilmCode(s) { const d = laDigits(s); const m = d.match(/65([23])1/); if (m) return m[1] === '2' ? '21' : '31'; const r = d.match(/\d{4,}/); return r ? r[0].slice(-2) : ''; }
-// The sleeve number is a 4-digit code (PLCMA 1029). A shorter run is part of another code, not the sleeve.
-// The sleeve's own number: PLCMA 993 = Rotisserie Joints, PLCMA 994 = Butter Basted Joints
-function laSleeveNum(s, known) {
-  for (const g of String(s || '').match(/\d{3,}/g) || []) if (known.has(g.slice(-3))) return g.slice(-3);
-  const all = String(s || '').match(/\d{3,}/g);
-  return all ? all[all.length - 1].slice(-3) : '';
+function laFilmCode(s) { const d = laDigits(s); const m = d.match(/65([23])1/); if (m) return m[1] === '2' ? '21' : '31'; return ''; }
+// Extract the 3-digit supplier code from Film or Label/Sleeve, ignoring 6+ digit batch numbers.
+function laCodeNum(s, known, isFilm) {
+  const raw = String(s || '');
+  const cleaned = raw.replace(/\b\d{6,}\b/g, ' ');
+  const runs = [];
+  for (const m of cleaned.matchAll(/\d{3,5}/g)) {
+    const g = m[0];
+    if (g.length === 5 && !/^[4567]/.test(g)) continue; // keep 5-digit OCR merges like 56531, 75188, 66130, 52093, 49361
+    const tail = g.slice(-3);
+    if (isFilm && tail === '115' && /PFC/i.test(raw)) continue; // PFCGG 130 misread as 115, not Iceland ICEL 115
+    runs.push(tail);
+  }
+  // OCR sometimes reads "1" as "I"/"l" in supplier codes like "PSTALI75" -> "175"
+  for (const m of cleaned.matchAll(/[A-Z][Il](\d{2})\b/g)) {
+    const cand = '1' + m[1];
+    if (known.has(cand)) runs.push(cand);
+  }
+  for (const tail of runs) if (known.has(tail)) return tail;
+  return runs.length ? runs[0] : '';
 }
-function laSleeveDigit(s) { const r = String(s || '').match(/(\d)\s*(\d)\s*(\d)\s*(\d)/); return r ? r[4] : ''; }
-function laTray(s) { const d = laDigits(s); if (/22116|21165/.test(d)) return '221165'; if (/32099|20997|32097/.test(d)) return '320997'; return ''; }
-function laTare(s) { const m = String(s || '').match(/\d+/); return m ? m[0].slice(0, 2) : ''; }
+function laFilmFamily(s) {
+  const t = String(s || '');
+  if (/400\s*21[06o]|flexopack|400810|400010|900210|40040|400\s*240/i.test(t)) return 'hotdeli';
+  if (/(?:[p937r8ad1j]fc|peggg|pf\s*c).{0,6}(?:150|160|iso|180)/i.test(t)) return 'bdf';
+  if (/(?:[p793]fc|pec|pf\s*c).{0,6}13[08]/i.test(t)) return 'xmas';
+  if (/(?:p[fa7][c0]|c[l21]4008).{0,5}(?:099|079)\b/i.test(t)) return 'aldisp';
+  if (/410\s*205|41025/i.test(t)) return 'joints';
+  return '';
+}
+function laTray(s) {
+  const raw = String(s || '');
+  const d = laDigits(raw);
+  if (/22116|21165/.test(d)) return '221165';
+  if (/32099|20997|32097|320337/.test(d)) return '320997';
+  if (/221020/.test(d)) return '221020';
+  if (/221920/.test(d)) return '221920';
+  if (/420959|420953/.test(d)) return '420959';
+  if (/421619|42\.?1619/.test(d)) return '421619';
+  if (/223320.*805|223320805/.test(d)) return '223320-805';
+  if (/223320.*808|223320808/.test(d)) return '223320-808';
+  if (/322040/.test(d)) return '322040';
+  if (/(?:p[li1aen2]|66|gg).{0,7}(?:101|iol|1ol|io1|10i)\b|pl\s*-?\s*101\b/i.test(raw)) return 'PLNGG101';
+  if (/(?:p[li1aen2]|66|gg).{0,7}(?:102|l02|1o2|182|602)\b|pl\s*-?\s*102\b/i.test(raw)) return 'PLNGG102';
+  if (/(?:p[li1aen2]|gg).{0,5}103\b/i.test(raw)) return 'PLNGG103';
+  return '';
+}
+function laTare(s) {
+  // Match a 2-to-3 digit tare weight (e.g. 60g, 608, 52g, 18g) — ignore 4+ digit batch codes
+  const m = String(s || '').match(/(?:^|[^0-9])([1-9]\d)\d?(?=[^0-9]|$)/);
+  if (!m) return '';
+  const n = +m[1];
+  return (n >= 15 && n <= 90) ? m[1] : '';
+}
 
 // Build what the matcher learns from examples: [product, customer_raw, product_raw, ...]
 function laBuildLearned(examples, products) {
@@ -3058,6 +3139,13 @@ function laBuildLearned(examples, products) {
 function laCodePrefix(s) { const m = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^[A-Z]{4,5}/); return m ? m[0].slice(0, 5) : ''; }
 // Customer hinted by packaging codes (used when the Customer box is unreadable)
 function laCustomerFromCodes(fields, learned) {
+  const all = [fields.film, fields.sleeve, fields.tray].join(' ').toUpperCase();
+  if (/PL[CLU]MA|PLLMA/.test(all)) return 'MS';
+  if (/PL[CO]TE/.test(all)) return 'TESCO';
+  if (/PLCAL|PSFAL|PSTAL|PFLTE/.test(all)) return 'ALDI';
+  if (/PLCAS/.test(all)) return 'ASDA';
+  if (/P[L2]PCP/.test(all)) return 'COOP';
+  if (/ICEL/.test(all)) return 'ICELAND';
   if (!learned || !learned.pre) return null;
   const votes = {};
   for (const code of [fields.film, fields.sleeve, fields.tray]) { const p = laCodePrefix(code); const c = p && learned.pre[p]; if (c) votes[c] = (votes[c] || 0) + 1; }
@@ -3105,8 +3193,25 @@ function laMatch(fields, productNames, learned, exclude) {
     if (!keys.some(k => byName.has(k))) byName.set(laNormName(e.n), e.n);
   }
   const names = new Set(byName.values());
+  const film = laFilmCode(fields.film);
+  const sleeveNum = laCodeNum(fields.sleeve, LA_SLEEVE_ALL, false);
+  const filmNum = laCodeNum(fields.film, LA_FILM_NUMS, true);
+  const filmFam = laFilmFamily(fields.film);
+  const tray = laTray(fields.tray);
+  const tare = laTare(fields.tare);
+  const line = String(fields.line || '').trim();
+
   let custRead = laDetectCustomer(fields.customer, learned && learned.cust);
   let custFromCodes = false;
+  // Operators sometimes write just "OCADO" on an M&S-sold-by-Ocado sheet; M&S specs override it
+  if (custRead === 'OCADO') {
+    const hasOcadoSpec = LA_OCADO_FILMS.has(filmNum) || LA_OCADO_SLEEVES.has(sleeveNum) || tare === '28' || tare === '36' || tray === '221920';
+    const hasMsSpec = LA_MS_FILMS.has(filmNum) || LA_MS_SLEEVES.has(sleeveNum) ||
+      filmFam === 'bdf' || filmFam === 'hotdeli' || filmFam === 'joints' ||
+      tray === '320997' || tray === '322040' || tray === 'PLNGG101' || tray === 'PLNGG102' ||
+      tare === '60' || tare === '62' || tare === '18' || tare === '44';
+    if (hasMsSpec && !hasOcadoSpec) { custRead = 'MS'; custFromCodes = true; }
+  }
   if (!custRead) { custRead = laCustomerFromCodes(fields, learned); custFromCodes = !!custRead; }
   // Sometimes the product is written across the Customer box: use the rest of that line
   let productRaw = fields.product;
@@ -3116,9 +3221,6 @@ function laMatch(fields, productNames, learned, exclude) {
   }
   const tokens = laProductTokens(productRaw);
   const compact = tokens.join('');
-  const film = laFilmCode(fields.film), sleeve = laSleeveDigit(fields.sleeve),
-    sleeveNum = laSleeveNum(fields.sleeve, LA_SLEEVE_NUMS), filmNum = laSleeveNum(fields.film, LA_FILM_NUMS), tray = laTray(fields.tray), tare = laTare(fields.tare);
-  const line = String(fields.line || '').trim();
 
   const scored = [];
   for (const name of names) {
@@ -3126,12 +3228,13 @@ function laMatch(fields, productNames, learned, exclude) {
     const pc = laProductCustomer(name);
     let s = 0; const why = [];
     if (custRead && pc) {
-      if (custRead === pc) { s += custFromCodes ? 3 : 5; } else { s -= custFromCodes ? 4 : 8; }
+      if (custRead === pc) { s += custFromCodes ? 3.5 : 5; } else { s -= custFromCodes ? 4 : 8; }
     }
     // product words
     const kw = laProductKeywords(name);
+    const exactSet = new Set(e.exactKeys || []);
     let kwScore = 0;
-    for (const [K, w] of Object.entries(kw)) { const h = laKeywordHit(tokens, compact, K); if (h) { kwScore += w * h; } }
+    for (const [K, w] of Object.entries(kw)) { const h = laKeywordHit(tokens, compact, K, exactSet.has(K)); if (h) { kwScore += w * h; } }
     s += Math.min(kwScore, 8);
     if (kwScore >= 2) s += 1.5;   // the words written on the sheet back this product, not just its packaging
     // learned spellings (misreads seen in earlier sheets)
@@ -3148,16 +3251,37 @@ function laMatch(fields, productNames, learned, exclude) {
     }
     // rules
     if (e.film && film) { if (film === e.film) { s += 4; why.push('film'); } else s -= 4; }
-    if (e.sleeve && sleeve) { if (sleeve === e.sleeve) { s += 4; why.push('sleeve'); } else s -= 4; }
-    // A sleeve number only counts against a product when it is one of the codes we know
-    if (e.sleeveNum && sleeveNum) { if (sleeveNum === e.sleeveNum) { s += 6; why.push('sleeve number'); } else if (LA_SLEEVE_NUMS.has(sleeveNum)) s -= 5; }
-    if (e.filmNum && filmNum) { if (filmNum === e.filmNum) { s += 6; why.push('film number'); } else if (LA_FILM_NUMS.has(filmNum)) s -= 5; }
-    if (e.line && line) { if (line === e.line) { s += 3; why.push('line'); } else s -= 4; }
-    if (e.tray && tray) { if (tray === e.tray) { s += 1.5; why.push('tray'); } else s -= 3; }
-    if (e.tare && tare) { if (tare === e.tare) { s += 1; why.push('tare'); } else s -= 1.5; }
+    // Known reliable sleeve & film codes reward their product and count against all others
+    if (sleeveNum) {
+      if (e.sleeveNum && e.sleeveNum.includes(sleeveNum)) { s += 6; why.push('sleeve ' + sleeveNum); }
+      else if (LA_SLEEVE_NUMS.has(sleeveNum)) s -= 5;
+    }
+    if (e.softSleeve && sleeveNum) {
+      if (sleeveNum === e.softSleeve) { s += 3.5; why.push('sleeve ' + sleeveNum); }
+      else if ((e.softSleeve === '993' && sleeveNum === '994') || (e.softSleeve === '994' && sleeveNum === '993')) s -= 2.5;
+    }
+    if (filmNum) {
+      if (e.filmNum && e.filmNum.includes(filmNum)) { s += 6; why.push('film ' + filmNum); }
+      else if (LA_FILM_NUMS.has(filmNum)) s -= 5;
+    }
+    if (filmFam) {
+      if (e.filmFam === filmFam) { s += 3.5; why.push(filmFam + ' film'); }
+      else if (filmFam === 'hotdeli' || filmFam === 'bdf' || filmFam === 'joints' || filmFam === 'aldisp') s -= 3;
+    }
+    if (e.line && line) { if (line === e.line) { s += 2; why.push('line'); } else s -= 3; }
+    if (tray) {
+      if (e.tray === tray) {
+        const bonus = (tray === '221020' || tray === '221920' || tray === '420959' || tray === '421619' || tray === 'PLNGG103') ? 4
+          : (tray === 'PLNGG101' || tray === 'PLNGG102' || tray === '221165' || tray === '320997' || tray === '223320-805' || tray === '223320-808') ? 2.5 : 1.5;
+        s += bonus; why.push('tray');
+      } else if ((tray === 'PLNGG101' && e.tray === 'PLNGG102') || (tray === 'PLNGG102' && e.tray === 'PLNGG101')) s -= 2.5;
+      else if ((tray === '221165' && e.tray === '320997') || (tray === '320997' && e.tray === '221165')) s -= 3.5;
+      else if (e.tray) s -= 2;
+    }
+    if (e.tare && tare) { if (tare === e.tare) { s += 1.5; why.push('tare'); } else s -= 2; }
     if (e.pack && laPackHit(fields, e.pack)) { s += 3; why.push('packaging code'); }
     if (e.discontinued) s -= 6;
-    scored.push({ name, score: s, inList: productNames.includes(name), rules: why, pair: e.pair || '' });
+    scored.push({ name, score: s, kwScore, cust: pc, inList: productNames.includes(name), rules: why, pair: e.pair || '' });
   }
   const freq = (learned && learned.freq) || {};
   scored.sort((a, b) => (b.score - a.score) || ((freq[b.name] || 0) - (freq[a.name] || 0)) || a.name.localeCompare(b.name));
@@ -3167,21 +3291,31 @@ function laMatch(fields, productNames, learned, exclude) {
   let level = 'red';
   if (pick && pick === best && custRead && !custFromCodes && best.score >= 7 && best.score - second.score >= 3) level = 'green';
   else if (pick && pick.score >= 3) level = 'amber';
-  // Two products that only the handwriting tells apart always get a check
-  if (level === 'green' && pick.pair && scored.some(x => x !== pick && x.pair === pick.pair && pick.score - x.score < 6)) level = 'amber';
+  // Joints always get an amber check (sleeve 993/994 still pre-selects the right one)
+  if (level === 'green' && pick.pair === 'joints') level = 'amber';
+  // Safety guard: if Product words strongly match another same-customer product instead of pick, keep it amber
+  let conflictNote = '';
+  if (level === 'green' && pick.kwScore === 0 && scored.some(x => x !== pick && x.cust === pick.cust && x.kwScore >= 3)) {
+    level = 'amber';
+    conflictNote = 'Product words disagree with code';
+  }
+  // If Product box has no readable words and no film/sleeve/tray code confirmed the pick, keep it amber
+  if (level === 'green' && tokens.length === 0 && !pick.rules.some(r => /^(film|sleeve|tray)/.test(r))) {
+    level = 'amber';
+  }
   const reasons = [];
   reasons.push(`Customer “${(fields.customer || '').trim() || '—'}” → ${custRead ? LA_CUSTOMER_LABEL[custRead] + (custFromCodes ? ' (from packaging codes)' : '') : 'not recognised'}`);
   reasons.push(`Product “${String(productRaw || '').trim() || '—'}”`);
   if (line) reasons.push(`Line ${line}`);
   if (filmNum && LA_FILM_NUMS.has(filmNum)) reasons.push(`Film ${filmNum}`);
   else if (film) reasons.push(`Film …${film}`);
-  if (sleeveNum && LA_SLEEVE_NUMS.has(sleeveNum)) reasons.push(`Sleeve ${sleeveNum}`);
-  else if (sleeve) reasons.push(`Sleeve …${sleeve}`);
+  else if (filmFam) reasons.push(`Film (${filmFam})`);
+  if (sleeveNum && LA_SLEEVE_ALL.has(sleeveNum)) reasons.push(`Sleeve ${sleeveNum}`);
   if (tray) reasons.push(`Tray ${tray}`);
   if (tare) reasons.push(`Tare ${String(fields.tare).trim()}`);
-  let note = '';
-  if (best && !best.inList) { note = `Looks like “${best.name}”, which isn't in your product list`; if (level === 'green') level = 'amber'; }
-  else if (pick && second && pick.score - second.score < 3) note = `Close call with “${second.name}”`;
+  let note = conflictNote;
+  if (!note && best && !best.inList) { note = `Looks like “${best.name}”, which isn't in your product list`; if (level === 'green') level = 'amber'; }
+  else if (!note && pick && second && pick.score - second.score < 3) note = `Close call with “${second.name}”`;
   return { pick: pick ? pick.name : null, level, score: pick ? pick.score : 0, best: best.name, runnerUp: second.name, note, reasons, customer: custRead };
 }
 
@@ -3699,7 +3833,7 @@ document.getElementById('auto-files').addEventListener('click', (ev) => {
   const retry = ev.target.closest('[data-auto-retry]');
   if (retry) {
     const e = AUTO.files[+retry.dataset.autoRetry]; if (!e) return;
-    e.type = null; e.unreadable = false; e.error = ''; e.status = 'Queued'; e.bytes = null;
+    e.type = 'waiting'; e.unreadable = false; e.error = ''; e.status = 'Queued'; e.bytes = null;
     renderAutoFiles(); autoRun();
     return;
   }
